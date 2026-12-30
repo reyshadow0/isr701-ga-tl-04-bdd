@@ -1,0 +1,17 @@
+# Auxiliares de LaTeX (main.pdf sí se sube)
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.log
+*.out
+*.run.xml
+*.synctex.gz
+
+# Sistema y secretos
+.env
+.vscode/
+Thumbs.db
+
+# Los ZIP de reparto no se suben
+*.zip
