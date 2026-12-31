@@ -1,0 +1,61 @@
+# Tres nodos en una sola computadora. Cada nodo tiene un CockroachDB (solicitudes) y un PostgreSQL (notificaciones).
+# No se publica ningún puerto ni hay contraseñas: es solo para la prueba, con datos ficticios.
+name: ga-tl-04
+
+x-cockroach: &cockroach
+  image: cockroachdb/cockroach:v26.4.3
+  volumes: ["./consultas:/consultas:ro"]
+
+x-postgres: &postgres
+  image: postgres:17.12-alpine
+  command: ["postgres", "-c", "wal_level=logical"]
+  environment: &entorno
+    POSTGRES_USER: presus
+    POSTGRES_DB: notificaciones
+    PGUSER: presus
+    PGDATABASE: notificaciones
+    POSTGRES_HOST_AUTH_METHOD: trust
+  healthcheck:
+    test: ["CMD-SHELL", "pg_isready -h 127.0.0.1"]
+    interval: 3s
+    timeout: 3s
+    retries: 30
+
+services:
+  # N1: campus Central
+  n1:
+    <<: *cockroach
+    command: start --insecure --join=n1,n2,n3 --advertise-addr=n1 --locality=sitio=central --cache=128MiB --max-sql-memory=128MiB
+  pg1:
+    <<: *postgres
+    volumes: ["./carga/notificaciones-n1.sql:/docker-entrypoint-initdb.d/1.sql:ro", "./consultas:/consultas:ro"]
+
+  # N2: campus La María
+  n2:
+    <<: *cockroach
+    command: start --insecure --join=n1,n2,n3 --advertise-addr=n2 --locality=sitio=lamaria --cache=128MiB --max-sql-memory=128MiB
+  pg2:
+    <<: *postgres
+    volumes: ["./carga/notificaciones-n2.sql:/docker-entrypoint-initdb.d/1.sql:ro", "./consultas:/consultas:ro"]
+    depends_on: {pg1: {condition: service_healthy}}
+
+  # N3: nube
+  n3:
+    <<: *cockroach
+    command: start --insecure --join=n1,n2,n3 --advertise-addr=n3 --locality=sitio=nube --cache=128MiB --max-sql-memory=128MiB
+  pg3:
+    <<: *postgres
+    volumes: ["./carga/notificaciones-n3.sql:/docker-entrypoint-initdb.d/1.sql:ro", "./consultas:/consultas:ro"]
+    depends_on: {pg2: {condition: service_healthy}}
+
+  # Se ejecuta una vez: une los tres nodos de CockroachDB y carga las solicitudes
+  preparar:
+    image: cockroachdb/cockroach:v26.4.3
+    profiles: ["preparar"]
+    entrypoint: ["/bin/bash", "/carga/preparar.sh"]
+    volumes: ["./carga:/carga:ro", "./consultas:/consultas:ro"]
+    depends_on:
+      n1: {condition: service_started}
+      n2: {condition: service_started}
+      n3: {condition: service_started}
+      pg3: {condition: service_healthy}
