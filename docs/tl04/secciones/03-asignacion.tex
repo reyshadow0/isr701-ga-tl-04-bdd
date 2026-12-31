@@ -1,0 +1,37 @@
+% Dayver
+\section{Asignación y replicación}
+
+\texttt{solicitudes} pasa a un clúster de CockroachDB de tres nodos, que admite particiones por lista de valores si
+\texttt{periodo} va primero en la clave primaria \cite{CRDBParticion}. En cada partición se elige cuántas réplicas hay y
+qué nodo se prefiere como líder \cite{CRDBZonas}. \texttt{notificaciones} se queda en PostgreSQL 17, con replicación
+lógica. La tabla~\ref{tab:asignacion} muestra el reparto.
+
+\begin{table}[H]
+  \centering
+  \footnotesize
+  \caption{Dónde se guarda cada fragmento. Las réplicas incluyen al líder.}
+  \label{tab:asignacion}
+  \begin{tabularx}{\textwidth}{@{}l l l l L{3.1cm} Y@{}}
+    \toprule
+    \textbf{Fragmento} & \textbf{Líder} & \textbf{Copias} & \textbf{Réplicas} & \textbf{Modo} & \textbf{Si cae el líder} \\
+    \midrule
+    $\Sv$ & N1 & N2 y N3 & 3 & Síncrona, por mayoría (Raft) & N2 y N3 eligen otro líder en segundos \cite{CRDBReplicacion}. No se pierde ningún cambio confirmado. \\
+    $\Sc$ & N2 & N1 y N3 & 3 & Síncrona, por mayoría (Raft) & Igual: N1 y N3 eligen otro líder. \\
+    $\Nr$ & N1 & N2 & 2 & Asíncrona & Se habilita a mano la copia de N2. Se pueden perder los últimos avisos sin copiar. \\
+    $\Na$ & N2 & N3 & 2 & Asíncrona & Se apunta la consulta a la copia de N3. No hay pérdida, porque ya no se escribe. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\noindent\textbf{\texttt{solicitudes}.} Una escritura se confirma cuando la aceptan dos de las tres réplicas
+\cite{Taft2020,CRDBReplicacion}. Si cae un nodo quedan dos, que son mayoría; si caen dos, la tabla se detiene. Todos los
+nodos guardan una copia completa, y el reparto decide quién lidera y cuántas filas se leen: $\Sv$ tiene su líder en N1,
+junto a los servicios, y las consultas que filtran por ese periodo no salen de ahí. $\Sc$ casi no cambia: N1 puede leer
+su copia, con segundos de atraso, si la consulta usa \texttt{AS OF SYSTEM TIME} \cite{CRDBSeguidores}; si no, responde N2.
+
+\noindent\textbf{\texttt{notificaciones}.} PostgreSQL no espera a la copia para confirmar, que es su configuración por
+defecto \cite{PGReplicacion}. El cambio a N2 es manual. Antes de aceptar escrituras allí hay que adelantar la secuencia
+del \texttt{id}, porque la replicación lógica no copia las secuencias \cite{PGRestricciones}.
+
+Los servicios también corren en N1. Si cae el nodo completo, hay que levantarlos en N2; sin eso, la base sigue viva pero
+nadie la usa.
