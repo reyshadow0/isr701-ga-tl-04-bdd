@@ -10,6 +10,9 @@ de pre-sustentaciones) entre tres nodos. Las tablas salen del código de la prá
 [`reyshadow0/isr701-pe-u2`](https://github.com/reyshadow0/isr701-pe-u2). Ese código sigue usando un PostgreSQL por
 servicio.
 
+El reparto se puede probar con Docker en tres nodos: los pasos están en
+[`docs/tl04/pruebas/README.md`](docs/tl04/pruebas/README.md).
+
 ## Documento
 
 - Compilador: `pdflatex`, con `biber` para las referencias (`biblatex`, estilo `ieee`).
