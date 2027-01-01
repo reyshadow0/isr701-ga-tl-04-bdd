@@ -1,0 +1,40 @@
+\section{Consultas y escrituras frecuentes}
+
+La tabla~\ref{tab:operaciones} resume las operaciones. La hora pico es la del último día para entregar el informe, no la medimos: la estimamos con 12 estudiantes conectados
+y un coordinador. Cada estudiante abre su solicitud 20 veces en la hora y revisa sus listas 10 veces; el coordinador
+lista cada 2 minutos; cada solicitud cambia dos veces de estado y en el peor caso las 12 se registran en esa hora.
+Para las notificaciones se estima la misma frecuencia de consulta por parte de
+los estudiantes y el coordinador. Las escrituras se originan al registrar una
+solicitud o cambiar su estado por lo que se mantienen las frecuencias de
+0.2 y 0.4 operaciones por minuto.
+
+\begin{table}[H]
+  \centering
+  \footnotesize
+  \caption{Operaciones más frecuentes en hora pico (op/min estimadas). C: consulta. E: escritura.}
+  \label{tab:operaciones}
+  \begin{tabularx}{\textwidth}{@{}l L{5.5cm} Y l L{4.1cm}@{}}
+    \toprule
+    & \textbf{Operación} & \textbf{Filtro o efecto en la tabla} & \textbf{op/min} & \textbf{Origen} \\
+    \midrule
+    \multicolumn{5}{@{}l}{\texttt{solicitudes}} \\
+    C1 & \texttt{GET /solicitudes/\{id\}} & \texttt{id} & 4.0 & Estudiante, internet \\
+    C2 & \texttt{GET /solicitudes} & \texttt{estudiante\_id} (sale del JWT) & 2.0 & Estudiante, internet \\
+    C3 & \texttt{GET /solicitudes?periodo=\&estado=} & \texttt{periodo} y \texttt{estado} & 0.5 & Coordinador, campus Central \\
+    E1 & \texttt{PATCH /solicitudes/\{id\}} & cambia \texttt{estado} & 0.4 & Coordinador, campus Central \\
+    E2 & \texttt{POST /solicitudes} & fila nueva & 0.2 & Estudiante, internet \\
+    \midrule
+    \multicolumn{5}{@{}l}{\texttt{notificaciones}} \\
+    C1 & \texttt{GET /notifications?recursoId=} & \texttt{recurso\_id} & 4.0 & Estudiante, internet \\
+    C2 & Avisos de un estudiante (por implementar) & destinatario y \texttt{fecha} & 2.0 & Estudiante, internet \\
+    C3 & \texttt{GET /notifications} & los últimos 50 & 0.5 & Coordinador, campus Central \\
+    E1 & \texttt{POST /notifications}, \texttt{ESTADO\_CAMBIADO} & fila nueva por cada \texttt{PATCH} & 0.4 & \texttt{resource-service}, N1 \\
+    E2 & \texttt{POST /notifications}, \texttt{SOLICITUD\_CREADA} & fila nueva por cada \texttt{POST} & 0.2 & \texttt{resource-service}, N1 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+Las rutas de la tabla se presentan de forma abreviada, en los controladores
+de la Unidad 2, las rutas base son \texttt{/api/v1/solicitudes} y
+\texttt{/api/notifications}.
+Todas las peticiones entran por el gateway por tanto a la base le llegan desde N1. En cada tabla hay 6.5 consultas por
+minuto frente a 0.6 escrituras, unas once a una y casi todas piden datos del periodo vigente.

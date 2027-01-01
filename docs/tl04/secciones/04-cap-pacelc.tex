@@ -1,0 +1,29 @@
+\section{Teorema CAP y PACELC}
+
+Ante una partición de red un sistema con datos replicados no puede garantizar a la vez consistencia y disponibilidad
+\cite{Gilbert2002}. PACELC agrega el caso sin partición donde se elige entre latencia y consistencia \cite{Abadi2012}. La
+tabla~\ref{tab:pacelc} muestra lo que elegimos para cada tabla del PFC.
+
+\begin{table}[H]
+  \centering
+  \footnotesize
+  \caption{Qué prioriza cada tabla.}
+  \label{tab:pacelc}
+  \begin{tabularx}{\textwidth}{@{}l L{2.5cm} L{2.4cm} Y@{}}
+    \toprule
+    \textbf{Tabla} & \textbf{Con partición} & \textbf{Sin partición} & \textbf{Por qué, según el negocio} \\
+    \midrule
+    \texttt{solicitudes} (PC/EC) & Consistencia: sin mayoría no se confirman escrituras & Consistencia: cada escritura espera a la mayoría &
+      El estado decide si un estudiante puede ir a la predefensa. Con un dato viejo el coordinador podría aprobar un
+      expediente que ya tiene observaciones. Una espera sí se acepta: el PFC tolera hasta 60 minutos de
+      interrupción en la semana de predefensas (RNF-02). \\
+    \addlinespace
+    \texttt{notificaciones} (PA/EL) & Disponibilidad: N1 sigue registrando avisos sin esperar a N2 & Latencia: se confirma sin esperar a N2 &
+      El aviso solo informa; el estado válido está en \texttt{solicitudes}. Si llega tarde, el estudiante abre su
+      solicitud y ve el estado correcto. Un aviso atrasado no puede frenar al coordinador. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+En solicitudes se permite cierto atraso en las consultas de periodos cerrados.
+Si N1 falla las notificaciones requieren un cambio manual a N2 y pueden
+perderse los avisos que todavía no se hayan replicado.
