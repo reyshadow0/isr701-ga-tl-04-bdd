@@ -1,0 +1,33 @@
+% Luis
+\section{Fragmentación}
+
+Las dos tablas llevan fragmentación \textbf{horizontal}: cada fragmento guarda filas completas y se define con un
+predicado \cite{Ozsu2020}. Descartamos la vertical porque la respuesta de la API devuelve casi todas las columnas de
+\texttt{solicitudes}, y separarlas obligaría a hacer una reunión en cada consulta.
+
+\texttt{solicitudes} se reparte por \texttt{periodo}, y \texttt{notificaciones} por \texttt{fecha}, con corte el 26 de
+octubre de 2026 a las 00:00 (UTC-5), día en que empezó el periodo vigente:
+\begin{align*}
+  \Sv &= \sigma_{p}(\texttt{solicitudes})          & p      &:\ \texttt{periodo = 'SPA-2026-2027'}      && \text{(periodo vigente)}\\
+  \Sc &= \sigma_{\neg p}(\texttt{solicitudes})     & \neg p &:\ \texttt{periodo <> 'SPA-2026-2027'}     && \text{(periodos cerrados)}\\
+  \Nr &= \sigma_{q}(\texttt{notificaciones})       & q      &:\ \texttt{fecha >= '2026-10-26'}          && \text{(avisos recientes)}\\
+  \Na &= \sigma_{\neg q}(\texttt{notificaciones})  & \neg q &:\ \texttt{fecha < '2026-10-26'}           && \text{(avisos anteriores)}
+\end{align*}
+
+\noindent Las tres reglas de corrección \cite{Ozsu2020} se cumplen así:
+\begin{itemize}\setlength{\itemsep}{1pt}
+  \item \textbf{Completitud.} Para cualquier fila, $p \lor \neg p$ y $q \lor \neg q$ son verdaderos, así que la fila cae en algún fragmento.
+        En SQL esto falla si la columna es nula, porque la comparación no da ni verdadero ni falso. Aquí no pasa:
+        en las entidades \texttt{Solicitud} y \texttt{Notificacion} de la práctica de la Unidad 2, \texttt{periodo} y \texttt{fecha}
+        están declaradas con \texttt{nullable = false}, lo que impide valores nulos en la base de datos.
+  \item \textbf{Reconstrucción.} $\texttt{solicitudes} = \Sv \cup \Sc$ y $\texttt{notificaciones} = \Nr \cup \Na$. Los
+        fragmentos tienen las mismas columnas que la tabla, y la unión no agrega ni pierde filas.
+  \item \textbf{Disyunción.} $p \land \neg p$ y $q \land \neg q$ son falsos, por lo tanto $\Sv \cap \Sc = \emptyset$ y
+        $\Nr \cap \Na = \emptyset$. Una solicitud tiene un solo periodo y un aviso una sola fecha.
+\end{itemize}
+
+Para que una consulta lea un solo fragmento tiene que incluir la columna del reparto. En \texttt{solicitudes}, C3 ya
+filtra por \texttt{periodo}; a C2 conviene agregarle el periodo vigente, mientras que C1 busca por \texttt{id} mediante
+un índice único global que indica en qué fragmento está la fila. En \texttt{notificaciones}, C2 ya contempla
+\texttt{fecha} en el diseño; a C1 y C3 conviene añadirles la fecha de inicio del periodo vigente para evitar leer ambos
+fragmentos. Al cambiar de periodo se actualizan los dos predicados.
