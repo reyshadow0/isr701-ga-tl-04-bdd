@@ -25,5 +25,6 @@ tabla~\ref{tab:pacelc} muestra lo que elegimos para cada tabla del PFC.
   \end{tabularx}
 \end{table}
 En solicitudes se permite cierto atraso en las consultas de periodos cerrados.
-Si N1 falla las notificaciones requieren un cambio manual a N2 y pueden
-perderse los avisos que todavía no se hayan replicado.
+En notificaciones se prioriza la disponibilidad mientras N1 siga operativo.
+Si este nodo falla el cambio a N2 es manual y pueden perderse los avisos
+que todavía no se hayan replicado.

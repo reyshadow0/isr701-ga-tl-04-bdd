@@ -38,3 +38,7 @@ de la Unidad 2, las rutas base son \texttt{/api/v1/solicitudes} y
 \texttt{/api/notifications}.
 Todas las peticiones entran por el gateway por tanto a la base le llegan desde N1. En cada tabla hay 6.5 consultas por
 minuto frente a 0.6 escrituras, unas once a una y casi todas piden datos del periodo vigente.
+En las pruebas con \texttt{EXPLAIN} al agregar el periodo en C2 de solicitudes
+el recorrido estimado pasó de 36 a 12 filas. En notificaciones el filtro por
+fecha permitió descartar el fragmento de avisos anteriores cuando solo se
+necesitaban los recientes.
