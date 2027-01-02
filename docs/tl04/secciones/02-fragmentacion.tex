@@ -30,4 +30,5 @@ Para que una consulta lea un solo fragmento tiene que incluir la columna del rep
 filtra por \texttt{periodo}; a C2 conviene agregarle el periodo vigente, mientras que C1 busca por \texttt{id} mediante
 un índice único global que indica en qué fragmento está la fila. En \texttt{notificaciones}, C2 ya contempla
 \texttt{fecha} en el diseño; a C1 y C3 conviene añadirles la fecha de inicio del periodo vigente para evitar leer ambos
-fragmentos. Al cambiar de periodo se actualizan los dos predicados.
+fragmentos. Al cambiar de periodo se actualizan los dos predicados. La prueba en Docker confirmó las tres reglas (36/24
+filas) y el corte; los nulos fallan por \texttt{NOT NULL} (CockroachDB) y falta de partición (PostgreSQL 17).
