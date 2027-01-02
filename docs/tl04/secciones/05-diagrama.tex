@@ -16,7 +16,7 @@ La figura~\ref{fig:distribucion} muestra qué guarda cada nodo y por dónde se c
       uso/.style={-{Latex}, thick},
       et/.style={font=\scriptsize, text=black}]
     % N1 también tiene los servicios y el gateway
-    \draw[rounded corners=3pt] (-2.4,1.8) rectangle (2.4,-4.3);
+    \draw[rounded corners=3pt] (-2.4,1.8) rectangle (2.4,-3.75);
     \node[nodo, minimum width=4.1cm] (n2) at (6.55,0) {};
     \node[nodo, minimum width=4.1cm] (n3) at (12.7,0) {};
     \foreach \x/\t in {0/{N1: campus Central}, 6.55/{N2: campus La María}, 12.7/{N3: nube}}
@@ -38,10 +38,10 @@ La figura~\ref{fig:distribucion} muestra qué guarda cada nodo y por dónde se c
     \draw[logica] (nr1) -- node[above, et, pos=0.55] {lógica} node[below, et, pos=0.55] {asíncrona} (nr2);
     \draw[logica] (na2) -- node[above, et, pos=0.55] {lógica} node[below, et, pos=0.55] {asíncrona} (na3);
     % servicios y gateway, dentro de N1
-    \node[caja, font=\scriptsize\ttfamily, minimum width=1.5cm] (rs) at (-1.35,-2.45) {resource-\\service};
-    \node[caja, font=\scriptsize\ttfamily, minimum width=1.5cm] (ns) at (1.35,-2.45) {notification-\\service};
-    \node[caja, minimum width=2.6cm] (gw) at (0,-3.85) {Gateway (Nginx)};
-    \node[caja] (usr) at (9.85,-3.85) {Estudiante (internet) y coordinador (campus)};
+    \node[caja, font=\scriptsize\ttfamily, minimum width=1.5cm] (rs) at (-1.35,-2.25) {resource-\\service};
+    \node[caja, font=\scriptsize\ttfamily, minimum width=1.5cm] (ns) at (1.35,-2.25) {notification-\\service};
+    \node[caja, minimum width=2.6cm] (gw) at (0,-3.35) {Gateway (Nginx)};
+    \node[caja] (usr) at (9.85,-3.35) {Estudiante (internet) y coordinador (campus)};
     \draw[uso] (rs) -- node[left, et, pos=0.35] {SQL} (sv1);
     \draw[uso] (ns) -- node[right, et] {SQL} (nr1);
     \draw[uso] (rs) -- node[above, et] {HTTP} (ns);
@@ -52,3 +52,7 @@ La figura~\ref{fig:distribucion} muestra qué guarda cada nodo y por dónde se c
   \caption{Fragmentos y réplicas en los tres nodos. Relleno azul: líder. Borde punteado: copia.}
   \label{fig:distribucion}
 \end{figure}
+
+Probamos el reparto en una sola computadora (\texttt{docs/tl04/pruebas}). Al apagar N1, una escritura en \texttt{solicitudes}
+tardó 3.97 segundos, N2 quedó como líder y las siguientes salieron normales. Al apagar también N2, la tabla dejó de responder. Es
+una sola corrida y no mide la red entre los campus.

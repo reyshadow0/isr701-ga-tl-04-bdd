@@ -27,7 +27,7 @@ pdflatex main
 pdflatex main
 ```
 
-- Dependencias: MiKTeX o TeX Live con `babel` (spanish), `booktabs`, `tabularx`, `float`, `tikz`, `microtype`,
+- Dependencias: MiKTeX o TeX Live con `babel` (spanish), `booktabs`, `tabularx`, `float`, `titlesec`, `caption`, `tikz`, `microtype`,
   `csquotes`, `biblatex` y `hyperref`.
 
 | Archivo en `docs/tl04/` | Integrante |

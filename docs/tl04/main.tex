@@ -10,12 +10,14 @@
 \usepackage{lmodern}
 \usepackage{microtype}
 \usepackage{amsmath}
-\usepackage[a4paper,margin=1.9cm]{geometry}
+\usepackage[a4paper,hmargin=1.7cm,top=1.5cm,bottom=1.7cm,footskip=0.7cm]{geometry}
 \usepackage{booktabs}
 \usepackage{tabularx}
 \usepackage{array}
 \usepackage{xcolor}
 \usepackage{float}
+\usepackage[compact]{titlesec}
+\usepackage[skip=4pt]{caption}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning}
 \usepackage{csquotes}
@@ -26,8 +28,11 @@
 \setcounter{biburlnumpenalty}{100}
 \setcounter{biburlucpenalty}{100}
 \setcounter{biburllcpenalty}{100}
-\setlength{\parskip}{3pt}
+\setlength{\parskip}{2pt}
+\setlength{\intextsep}{6pt}
+\titlespacing*{\section}{0pt}{7pt}{3pt}
 \renewcommand{\bibfont}{\footnotesize}
+\setlength{\bibitemsep}{1pt}
 \hypersetup{pdftitle={\codigoactividad: \nombreactividad}}
 
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
